@@ -102,7 +102,7 @@
         }
 
         .hero-banner {
-            background: linear-gradient(135deg, rgba(13, 86, 64, 0.65) 0%, rgba(26, 127, 100, 0.65) 100%), 
+            background: linear-gradient(135deg, rgba(13, 86, 64, 0.50) 0%, rgba(26, 127, 100, 0.50) 100%), 
                         url('/images/lamun-background.jpg'); 
             background-size: cover;
             background-position: center;
