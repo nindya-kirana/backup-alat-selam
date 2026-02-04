@@ -54,6 +54,31 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+            ])
+            ->renderHook(
+                'panels::head.end',
+                fn () => new \Illuminate\Support\HtmlString("
+                    <style>
+                        /* Warna Baris Utuh */
+                        .status-booking { background-color: #303e9f !important; }
+                        .status-diambil { background-color: #f9a825 !important; }
+                        .status-kembali { background-color: #ef6c00 !important; }
+                        .status-selesai { background-color: #3a8e5c !important; }
+                        .status-cancel  { background-color: #b61c1c !important; }
+
+                        /* Menjaga SelectColumn tetap putih/bersih */
+                        .clean-select select { 
+                            background-color: white !important; 
+                            border: 1px solid #d1d5db !important;
+                            border-radius: 8px !important;
+                        }
+                        /* Untuk Dark Mode jika kamu pakai */
+                        .dark .clean-select select { 
+                            background-color: #24242b !important; 
+                            border-color: #3f3f46 !important;
+                        }
+                    </style>
+                ")
+            );
     }
 }

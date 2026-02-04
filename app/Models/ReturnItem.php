@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
-class return_item extends Model
+class ReturnItem extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
 
     protected $fillable = [
@@ -16,6 +17,7 @@ class return_item extends Model
         'terlambat',
         'denda_per_hari',
         'total_denda',
+        'denda_kerusakan', 
     ];
 
     protected $dates = [

@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-class rental_item extends Model
+class RentalItem extends Model
 {
     use HasFactory;
 

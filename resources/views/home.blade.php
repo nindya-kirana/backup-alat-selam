@@ -291,10 +291,48 @@
             color: #666;
         }
 
-        /* Responsive */
+        /* --- RESPONSIVE MEDIA QUERIES --- */
+
+        /* Tablet (Layar di bawah 1024px) */
         @media (max-width: 1024px) {
-            .form-grid { grid-template-columns: 1fr 1fr; }
-            .dugong-image { width: 300px; top: 0; }
+            .navbar { padding: 15px 20px; }
+            .navbar-center { margin: 0 15px; }
+            
+            .hero-banner { padding: 40px; margin-bottom: 180px; }
+            .hero-title { font-size: 36px; }
+            .dugong-image { width: 300px; right: 0; }
+
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .btn-search { grid-column: span 2; }
+            
+            .catalog-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* Smartphone (Layar di bawah 768px) */
+        @media (max-width: 768px) {
+            .navbar { flex-wrap: wrap; gap: 15px; justify-content: center; }
+            .navbar-center { order: 3; max-width: 100%; margin: 0; }
+            .navbar-right { gap: 15px; }
+
+            .hero-banner { padding: 30px; text-align: center; margin-bottom: 320px; }
+            .hero-text { margin: 0 auto; }
+            .hero-title { font-size: 28px; }
+            .dugong-image { position: relative; width: 80%; margin: 20px auto 0; top: 0; right: 0; }
+
+            .search-form-wrapper { width: 95%; bottom: -300px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .btn-search { grid-column: span 1; }
+
+            .catalog-title { text-align: center; font-size: 28px; }
+        }
+
+        /* Smartphone Kecil (Layar di bawah 480px) */
+        @media (max-width: 480px) {
+            .catalog-grid { grid-template-columns: 1fr; }
+            .contact-button { padding: 8px 15px; font-size: 12px; }
+            .hero-title { font-size: 24px; }
         }
     </style>
 </head>
