@@ -11,6 +11,7 @@ use App\Models\ReturnItem;
 use App\Models\Rental;
 use App\Models\ProductVariant;
 use App\Models\RentalItem;
+use App\Models\Payment;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -215,6 +216,32 @@ class ReturnItemResource extends Resource
         $set('total_denda', $totalDendaTerlambat);
     }
 
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            // 1. Urutkan berdasarkan status rental (Kembali dulu baru Selesai)
+            ->orderByRaw("CASE 
+                WHEN EXISTS (
+                    SELECT 1 FROM rentals 
+                    WHERE rentals.id = return_items.rental_id 
+                    AND rentals.status = 'kembali'
+                ) THEN 1 
+                ELSE 2 END")
+            // 2. Urutkan data terbaru (berdasarkan waktu dibuat) di paling atas
+            ->latest();
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        // Menampilkan jumlah yang sudah kembali tapi belum lunas
+        return static::getModel()::where('payment_status', 'belum_bayar')->count();
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'danger';
+    }
+ 
     public static function getPages(): array
     {
         return [

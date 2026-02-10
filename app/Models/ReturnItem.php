@@ -58,4 +58,18 @@ class ReturnItem extends Model
         $terlambat = $this->hitungTerlambat();
         return $terlambat * $this->denda_per_hari;
     }
+
+    protected static function booted()
+    {
+        static::updated(function ($returnItem) {
+            // Logika: Jika Payment Status diubah jadi Lunas
+            if ($returnItem->wasChanged('payment_status') && $returnItem->payment_status === 'lunas') {
+                
+                // 1. Update status di tabel Rental terkait menjadi 'selesai'
+                $returnItem->rental()->update([
+                    'status' => 'selesai'
+                ]);
+            }
+        });
+    }
 }

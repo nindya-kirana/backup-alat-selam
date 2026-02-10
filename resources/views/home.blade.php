@@ -218,10 +218,13 @@
         .btn-search:hover { background: #0d4a2d; }
 
         /* --- CATALOG --- */
+        /* Update bagian ini agar katalog tidak tertutup form floating */
         .catalog-section {
             max-width: 1400px;
-            margin: 60px auto;
+            margin: 100px auto 60px; /* Margin atas ditambah jadi 100px */
             padding: 0 50px;
+            position: relative;
+            z-index: 1; /* Pastikan di bawah navbar tapi di atas background */
         }
 
         .catalog-title {
@@ -236,6 +239,15 @@
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 25px;
+            position: relative;
+            z-index: 10; /* Memberikan prioritas klik pada grid produk */
+        }
+
+        /* Tambahkan ini agar link membungkus dengan benar secara block */
+        .product-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
         }
 
         .product-card {
@@ -351,9 +363,16 @@
             </div>
         </div>
         <div class="navbar-right">
-            <svg class="cart-icon-svg" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
+            <a href="{{ route('cart.index') }}" style="position: relative; text-decoration: none;">
+                <svg class="cart-icon-svg" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                @if(session('cart') && count(session('cart')) > 0)
+                    <span style="position: absolute; top: -5px; right: -10px; background: #ef4444; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; font-weight: bold;">
+                        {{ count(session('cart')) }}
+                    </span>
+                @endif
+            </a>
             <a href="#" class="login-link">LOGIN</a>
             <a href="#" class="contact-button">CONTACT US</a>
         </div>
@@ -378,25 +397,25 @@
                         <div class="form-group">
                             <label>Tanggal Mulai</label>
                             <div class="input-with-icon">
-                                <input type="date" name="tanggal_mulai" id="tanggal_mulai" required>
+                                <input type="date" name="tanggal_mulai" id="tanggal_mulai" value="{{ session('rental_start') ? \Carbon\Carbon::parse(session('rental_start'))->format('Y-m-d') : '' }}" required>
                             </div>
                         </div>
                         <div class="form-group">
                             <label>Waktu Mulai</label>
                             <div class="input-with-icon">
-                                <input type="time" name="waktu_mulai" required>
+                                <input type="time" name="waktu_mulai" value="{{ session('rental_start_time') }}" required>
                             </div>
                         </div>
                         <div class="form-group">
                             <label>Tanggal Selesai</label>
                             <div class="input-with-icon">
-                                <input type="date" name="tanggal_selesai" id="tanggal_selesai" required>
+                                <input type="date" name="tanggal_selesai" id="tanggal_selesai" value="{{ session('rental_start') ? \Carbon\Carbon::parse(session('rental_start'))->format('Y-m-d') : '' }}" required>
                             </div>
                         </div>
                         <div class="form-group">
                             <label>Waktu Selesai</label>
                             <div class="input-with-icon">
-                                <input type="time" name="waktu_selesai" required>
+                                <input type="time" name="waktu_selesai" value="{{ session('rental_end_time') }}" required>
                             </div>
                         </div>
                         <button type="submit" class="btn-search">
@@ -412,25 +431,24 @@
             <h2 class="catalog-title">Our Best Gears</h2>
             <div class="catalog-grid">
                 @forelse($products as $product)
-                    <div class="product-card">
-                        <div class="product-image">
-                            <img src="{{ asset('storage/' . (Str::contains($product->image, 'products/') ? $product->image : 'products/'.$product->image)) }}" 
-                                 alt="{{ $product->nama_alat }}"
-                                 onerror="this.src='https://placehold.co/400x400?text=No+Image'">
+                    <a href="{{ route('product.show', $product->id) }}" class="product-link">
+                        <div class="product-card">
+                            <div class="product-image">
+                                <img src="{{ asset('storage/' . $product->image) }}" 
+                                    alt="{{ $product->nama_alat }}"
+                                    onerror="this.src='https://placehold.co/400x400?text=No+Image'">
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-name">{{ $product->nama_alat }}</h3>
+                                <p class="product-price">
+                                    Rp {{ number_format($product->variants->min('harga_per_hari'), 0, ',', '.') }} 
+                                    <span class="price-period">/hari</span>
+                                </p>
+                            </div>
                         </div>
-                        <div class="product-info">
-                            <h3 class="product-name">{{ $product->nama_alat }}</h3>
-                            <p class="product-price">
-                                Rp {{ number_format($product->variants->min('harga_per_hari'), 0, ',', '.') }} 
-                                <span class="price-period">/hari</span>
-                            </p>
-                        </div>
-                    </div>
+                    </a>
                 @empty
-                    <div style="grid-column: 1 / -1; padding: 80px; text-align: center; background: #fff; border-radius: 20px; border: 2px dashed #e2e8f0;">
-                        <p style="color: #94a3b8; font-weight: 500;">Maaf, belum ada produk tersedia saat ini.</p>
-                    </div>
-                @endforelse
+                    @endforelse
             </div>
         </section>
     </div>

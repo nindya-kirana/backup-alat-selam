@@ -271,7 +271,7 @@ class RentalResource extends Resource
                         };
                     })
                     // Matikan input jika status Selesai atau Cancel
-                    ->disabled(fn (Rental $record) => in_array($record->status, ['kembali','selesai', 'cancel']))
+                    ->disabled(fn (Rental $record) => in_array($record->status, ['kembali', 'selesai', 'cancel']))
                     ->selectablePlaceholder(false)
                     ->extraAttributes(['class' => 'clean-select']),
 
@@ -310,7 +310,8 @@ class RentalResource extends Resource
                 WHEN status = 'kembali' THEN 3 
                 WHEN status = 'selesai' THEN 4 
                 WHEN status = 'cancel' THEN 5 
-                ELSE 6 END");
+                ELSE 6 END")
+            ->orderBy('updated_at', 'desc');
     }
 
     public static function updateTotalHarga(Get $get, Set $set): void
@@ -352,6 +353,17 @@ class RentalResource extends Resource
     public static function getRelations(): array
     {
         return [];
+    }
+    public static function getNavigationBadge(): ?string
+    {
+        // Menampilkan jumlah rental yang statusnya 'booking'
+        return static::getModel()::where('status', 'booking')->count();
+    }
+
+    // Opsional: Mengubah warna badge menjadi oranye/kuning
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
     }
 
     public static function getPages(): array
