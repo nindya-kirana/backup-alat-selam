@@ -4,8 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $product->nama_alat }} - Seacrest</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* --- NAVBAR STYLES --- */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #14151448;
+        }
+
+        /* --- NAVBAR --- */
         .navbar {
             display: flex;
             align-items: center;
@@ -16,7 +24,6 @@
         }
 
         .navbar-left .logo img { height: 50px; }
-
         .navbar-center {
             flex: 1;
             max-width: 500px;
@@ -57,9 +64,29 @@
             color: #000;
             transition: 0.3s;
         }
-        
+       
         .cart-icon-svg:hover { color: #1a7f64; }
+        .cart-wrapper {
+            position: relative;
+            display: inline-block;
+        }
 
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background-color: #ef4444; /* Merah */
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white; /* Supaya terlihat terpisah dari ikon */
+        }
         .login-link {
             text-decoration: none;
             color: black;
@@ -77,178 +104,346 @@
             font-size: 14px;
         }
 
-        /* --- DETAIL PAGE STYLES --- */
-        .detail-container {
-            max-width: 1200px;
-            margin: 50px auto;
-            padding: 20px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 50px;
+        /* --- PRODUCT CONTAINER --- */
+        .product-wrapper {
+            display: flex;
+            max-width: 1000px;
+            margin: 20px auto;
+            border: 2px solid #000000;
+            border-radius: 20px;
         }
 
-        .detail-image img {
+        .product-visual {
+            background-color: #ECECEC;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            /* border: 1.5px solid #000000;
+            border-right: none; */
+            border-top-left-radius: 20px;
+            border-bottom-left-radius: 20px;
+        }
+
+        .product-visual img {
             width: 100%;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            object-fit: contain;
         }
 
-        .detail-info .badge {
-            background: #1a7f64;
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
+        .product-details {
+            background-color: #fff;
+            flex: 1;
+            padding: 40px;
+            /* border: 1.5px solid #000;
+            border-left: none; */
+            position: relative;
+            border-top-right-radius: 20px;
+            border-bottom-right-radius: 20px;
         }
 
-        .detail-info h1 { font-size: 40px; margin: 15px 0; color: #000; }
+        .close-btn {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            width: 40px;
+            height: 40px;
+            background: #000;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 30px;
+            font-weight: 400;
 
-        .detail-price {
-            font-size: 32px;
+            font-family: Arial, sans-serif; 
+            font-size: 24px; 
+            font-weight: bold;
+            line-height: 0; /* Menghilangkan spasi antar baris agar tidak narik ke bawah */
+            padding-bottom: 2px;
+        }
+
+        .product-details h1 {
+            font-size: 48px;
             font-weight: 800;
-            color: #1a7f64;
-            margin-bottom: 20px;
+            margin: 10px 0 10px 0;
         }
 
-        .variant-options { display: flex; gap: 10px; flex-wrap: wrap; }
+        .product-description {
+            font-size: 14px;
+            line-height: 1.4;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1.5px solid #afafaf;
+        }
+
+        /* --- SIZE SELECTION --- */
+        .size-label { font-weight: 800; font-size: 24px; margin-bottom: 15px; }
+
+        .variant-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
 
         .variant-btn {
-            border: 2px solid #ddd;
-            padding: 10px 15px;
-            border-radius: 10px;
+            /* Hapus width dan height tetap */
+            min-width: 40px;      /* Menjamin kotak tidak terlalu kecil untuk 1 huruf */
+            min-height: 40px;     /* Menjaga tinggi agar tetap konsisten */
+            
+            /* Gunakan padding untuk memberi ruang di kiri dan kanan teks */
+            padding: 4px 4px;      
+            
+            /* Agar lebar menyesuaikan konten secara otomatis */
+            width: auto;          
+            height: auto;         
+
+            border: 2px solid #000000;
+            display: inline-flex; /* Menggunakan inline-flex agar kotak tidak memenuhi lebar layar */
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
             cursor: pointer;
-            font-weight: 600;
-            transition: 0.3s;
-            text-align: center;
+            position: relative;
+            background: white;
+            
+            /* Tambahan agar teks tidak terpotong (wrap) jika sangat panjang */
+            white-space: nowrap; 
+        }
+
+        /* Style tanda silang HANYA untuk yang stoknya kosong */
+        .variant-btn.out-of-stock::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 1px;
+            background: #000;
+            transform: rotate(45deg);
+        }
+        .variant-btn.out-of-stock::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 1px;
+            background: #000;
+            transform: rotate(-45deg);
         }
 
         .variant-btn.active {
-            border-color: #1a7f64;
-            background: #e8f5f1;
-            color: #1a7f64;
+            border: 2px solid #000;
+            background: #000;
+            color: #fff;
         }
 
-        .variant-btn.disabled {
-            background: #f5f5f5;
+        .variant-btn.disabled { 
+            opacity: 0.4; 
+            cursor: not-allowed; 
+        }
+
+        .stock-info { font-size: 14px; margin-bottom: 20px; font-weight: 600; }
+
+        /* --- PRICE & ACTION --- */
+        .price-section {
+            border-top: 1.5px solid #afafaf;
+            padding-top: 20px;
+        }
+
+        .price-text {
+            font-size: 42px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .price-period {
+            font-size: 25px;
+            font-weight: 400;
+            color: #666;
+        }
+
+        .action-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .qty-control {
+            display: flex;
+            align-items: center;
+            border: none;
+        }
+
+        .qty-btn {
+            width: 40px;
+            height: 40px;
+            background: none;
+            border: 2px solid #000;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .qty-btn:disabled {
+            border-color: #ccc;
             color: #ccc;
-            border-color: #eee;
             cursor: not-allowed;
-            pointer-events: none;
+        }
+
+        .qty-input {
+            width: 30px;
+            text-align: center;
+            border: none;
+            font-size: 18px;
+            font-weight: 700;
+            outline: none;
+            background: transparent;
+        }
+
+        /* Menghilangkan panah input number */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
         }
 
         .add-to-cart-btn {
             background: #000;
             color: #fff;
-            width: 100%;
-            padding: 20px;
+            flex: 1;
+            padding: 12px;
             border: none;
-            border-radius: 15px;
-            font-size: 18px;
-            font-weight: 700;
+            font-size: 16px;
+            font-weight: 800;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            margin-top: 20px;
+            text-transform: uppercase;
         }
 
-        .add-to-cart-btn:hover { background: #1a7f64; }
-
+        /* --- Alerts --- */
         .alert {
             padding: 15px;
             border-radius: 10px;
             margin-bottom: 20px;
         }
-        .alert-error { background: #fee2e2; color: #b91c1c; }
-        .alert-success { background: #dcfce7; color: #15803d; }
-
-        @media (max-width: 768px) {
-            .detail-container { grid-template-columns: 1fr; }
-        }
+        .alert-error { background: var(--danger-bg); color: #b91c1c; }
+        .alert-success { background: var(--success-bg); color: var(--success-color); }
     </style>
 </head>
 <body>
+
     <nav class="navbar">
         <div class="navbar-left">
             <a href="/" class="logo"><img src="/images/logo-seacrest.png" alt="Seacrest Logo"></a>
         </div>
-        <div class="navbar-center">
+        <!-- <div class="navbar-center">
             <div class="search-container">
                 <svg class="search-icon-svg" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
                 <input type="text" class="search-input" placeholder="Cari Alat">
             </div>
-        </div>
+        </div> -->
         <div class="navbar-right">
-            <a href="{{ route('cart.index') }}">
+            <a href="{{ route('cart.index') }}" class="cart-wrapper">
                 <svg class="cart-icon-svg" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
+                
+                {{-- Logika Badge: Hanya muncul jika keranjang tidak kosong --}}
+                @if(session('cart') && count(session('cart')) > 0)
+                    <span class="cart-badge">{{ count(session('cart')) }}</span>
+                @endif
             </a>
-            <a href="#" class="login-link">LOGIN</a>
-            <a href="#" class="contact-button">CONTACT US</a>
+
+            @guest
+                <a href="{{ route('login') }}" class="login-link">LOGIN</a>
+            @else
+                <span style="font-weight: 800; font-size: 14px;">HI, {{ strtoupper(Auth::user()->name) }}</span>
+                <form action="{{ route('logout') }}" method="POST" style="display:inline">
+                    @csrf
+                    <button type="submit" class="login-link" style="background:none; border:none; cursor:pointer; padding:0; margin-left:15px; font-family:inherit; font-size:14px; font-weight:800; color: #b91c1c;">
+                        LOGOUT
+                    </button>
+                </form>
+            @endguest
+            
+            <a href="https://wa.me/6285975290558?text={{ rawurlencode('Halo Admin Seacrest, saya ingin bertanya tentang...') }}" 
+                class="contact-button" 
+                target="_blank">
+                CONTACT US
+            </a>
         </div>
     </nav>
 
-    <div class="detail-container">
-        <div class="detail-image">
+    <div class="product-wrapper">
+        <div class="product-visual">
             <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->nama_alat }}">
         </div>
 
-        <div class="detail-info">
+        <div class="product-details">
+            <a href="{{ route('katalogPage', ['tanggal_mulai' => $start, 'tanggal_selesai' => $end]) }}" class="close-btn">×</a>
             @if(session('error'))
                 <div class="alert alert-error">{{ session('error') }}</div>
             @endif
             @if(session('success'))
                 <div class="alert alert-success">{{ session('success') }}</div>
             @endif
-
-            <span class="badge">Professional Gear</span>
             <h1>{{ $product->nama_alat }}</h1>
-            <p class="detail-price">
-                Rp {{ number_format($product->variants->min('harga_per_hari'), 0, ',', '.') }} 
-                <small style="font-size: 14px; color: #666;">/ hari</small>
-            </p>
             
-            <div class="description">
-                {{ $product->deskripsi ?? 'Alat selam berkualitas tinggi dari Seacrest Indonesia. Dirancang untuk keamanan dan kenyamanan penyelaman Anda.' }}
+            <div class="product-description">
+                {{ $product->deskripsi }}
             </div>
 
             <form action="{{ route('cart.add') }}" method="POST">
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                 <input type="hidden" name="variant_id" id="selected_variant_id" required>
-                
-                <div class="variant-selector">
-                    <label>Pilih Ukuran (Sisa Stok Tertera)</label>
-                    <div class="variant-options">
-                        @foreach($product->variants as $variant)
-                            @php
-                                // Mengambil sisa stok menggunakan logic Filament
-                                $sisa = $variant->ketersediaanStok();
-                            @endphp
-                            <div class="variant-btn {{ $sisa <= 0 ? 'disabled' : '' }}" 
-                                 onclick="selectVariant(this, {{ $variant->id }}, {{ $sisa }})">
-                                {{ $variant->size }} (Stok: {{ $sisa }})
-                            </div>
-                        @endforeach
+
+                <div class="size-label">SIZE</div>
+                <div class="variant-options">
+                    @php 
+                        // Mencari varian pertama yang punya stok untuk di-set active
+                        $firstAvailable = $product->variants->filter(fn($v) => $v->ketersediaanStok() > 0)->first();
+                    @endphp
+
+                    @foreach($product->variants as $variant)
+                        @php $sisa = $variant->ketersediaanStok(); @endphp
+                        <div class="variant-btn {{ $sisa <= 0 ? 'out-of-stock disabled' : '' }} {{ $firstAvailable && $variant->id == $firstAvailable->id ? 'active' : '' }}" 
+                            data-id="{{ $variant->id }}"
+                            data-harga="{{ $variant->harga_per_hari }}" 
+                            data-stok="{{ $sisa }}"
+                            onclick="selectVariant(this, {{ $variant->id }}, {{ $sisa }})">
+                            {{ $variant->size }}
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="stock-info" id="stock-display">
+                    Pilih ukuran untuk melihat ketersediaan stok
+                </div>
+
+                <div class="price-section">
+                    <div class="price-text">
+                        @php
+                            $variantTersedia = $product->variants->filter(fn($v) => $v->ketersediaanStok() > 0)->first();
+                            $hargaDefault = $variantTersedia ? $variantTersedia->harga_per_hari : $product->variants->min('harga_per_hari');
+                        @endphp
+                        
+                        <span id="display-harga">Rp {{ number_format($hargaDefault, 0, ',', '.') }}</span>
+                        
+                        <span class="price-period">/hari</span>
+                    </div>
+
+                    <div class="action-row">
+                        <div class="qty-control">
+                            <button type="button" id="btn-minus" class="qty-btn" onclick="changeQty(-1)">-</button>
+                            <input type="number" name="qty" id="input_qty" value="1" min="1" class="qty-input" readonly>
+                            <button type="button" id="btn-plus" class="qty-btn" onclick="changeQty(1)">+</button>
+                        </div>
+                        <button type="submit" id="submit-btn" class="add-to-cart-btn">ADD TO CART</button>
                     </div>
                 </div>
-
-                <div class="qty-selector" style="margin-top: 20px;">
-                    <label style="display:block; font-weight:bold; margin-bottom:10px;">Jumlah Sewa:</label>
-                    <input type="number" name="qty" id="input_qty" min="1" value="1" class="form-control" style="width: 100px; padding: 12px; border: 2px solid #ddd; border-radius: 10px;">
-                    <p id="msg_stok" style="color: red; font-size: 13px; display: none; margin-top: 5px;">Jumlah melebihi stok tersedia!</p>
-                </div>
-
-                <button type="submit" class="add-to-cart-btn">
-                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                    Masukkan ke Keranjang
-                </button>
             </form>
         </div>
     </div>
@@ -256,37 +451,68 @@
     <script>
         let maxStokTersedia = 0;
 
-        function selectVariant(el, id, stok) {
-            // Hapus class active dari semua button
-            document.querySelectorAll('.variant-btn').forEach(btn => btn.classList.remove('active'));
-            
-            // Tambahkan class active ke button yang diklik
-            el.classList.add('active');
-            
-            // Set value ke input hidden variant_id
-            document.getElementById('selected_variant_id').value = id;
-            
-            // Update batasan stok untuk input number
-            maxStokTersedia = stok;
-            document.getElementById('input_qty').max = stok;
-            document.getElementById('msg_stok').style.display = 'none';
+        // Fungsi untuk mengubah angka ke format Rupiah (Rp 20.000)
+        function formatRupiah(angka) {
+            return "Rp " + new Intl.NumberFormat('id-ID').format(angka);
         }
 
-        // Validasi sebelum form dikirim
-        document.querySelector('form').onsubmit = function(e) {
-            const variantId = document.getElementById('selected_variant_id').value;
-            const qty = parseInt(document.getElementById('input_qty').value);
+        function updateQtyButtons() {
+            const input = document.getElementById('input_qty');
+            const btnMinus = document.getElementById('btn-minus');
+            const btnPlus = document.getElementById('btn-plus');
+            const currentVal = parseInt(input.value);
 
-            if (!variantId) {
-                alert('Silakan pilih ukuran terlebih dahulu!');
-                return false;
-            }
+            // Cek tombol minus
+            btnMinus.disabled = (currentVal <= 1);
 
-            if (qty > maxStokTersedia) {
-                document.getElementById('msg_stok').style.display = 'block';
-                return false;
+            // Cek tombol plus
+            btnPlus.disabled = (currentVal >= maxStokTersedia);
+        }
+
+        function selectVariant(el, id, stok) {
+            if(el.classList.contains('disabled')) return;
+
+            // Menghapus class active dari semua tombol dan menambahkannya ke yang diklik
+            document.querySelectorAll('.variant-btn').forEach(btn => btn.classList.remove('active'));
+            el.classList.add('active');
+            
+            // Set ID varian ke input hidden untuk form submit
+            document.getElementById('selected_variant_id').value = id;
+            
+            // Update teks stok tersedia
+            document.getElementById('stock-display').innerText = "Tersedia : " + stok;
+            maxStokTersedia = stok;
+            document.getElementById('input_qty').value = 1;
+
+            // --- LOGIKA UPDATE HARGA ---
+            const hargaVarian = el.getAttribute('data-harga');
+            if(hargaVarian) {
+                document.getElementById('display-harga').innerText = formatRupiah(hargaVarian);
             }
-        };
+        }
+
+        window.addEventListener('DOMContentLoaded', (event) => {
+            const defaultActive = document.querySelector('.variant-btn.active');
+            if (defaultActive) {
+                // Ambil data dari atribut tombol yang sudah ditandai 'active' oleh Laravel
+                const id = defaultActive.getAttribute('data-id');
+                const stok = defaultActive.getAttribute('data-stok');
+                // Panggil fungsi select agar JavaScript memproses stok dan harganya
+                selectVariant(defaultActive, id, stok);
+            } else {
+                document.getElementById('stock-display').innerText = "Stok tidak tersedia";
+                document.getElementById('submit-btn').innerText = "OUT OF STOCK";
+            }
+        });
+
+        function changeQty(amt) {
+            let input = document.getElementById('input_qty');
+            let newVal = parseInt(input.value) + amt;
+            if(newVal >= 1 && newVal <= (maxStokTersedia || 1)) {
+                input.value = newVal;
+            }
+            updateQtyButtons();
+        }
     </script>
 </body>
 </html>

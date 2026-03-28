@@ -27,4 +27,13 @@ class ProductController extends Controller
 
         return view('show', compact('product'));
     }
+
+    public function search(Request $request)
+    {
+        $query = $request->get('query');
+        $products = Product::where('name', 'LIKE', "%{$query}%")->get();
+
+        // Langsung arahkan ke file katalog.blade.php
+        return view('katalog', compact('products'));
+    }
 }

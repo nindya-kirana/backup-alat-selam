@@ -13,9 +13,10 @@ use Carbon\Carbon;
 
 class CartController extends Controller
 {
+    // ... bagian atas controller tetap sama
+
     public function add(Request $request)
     {
-        // 1. Pastikan tanggal sewa sudah dipilih di session
         if (!session()->has('rental_start') || !session()->has('rental_end')) {
             return redirect()->back()->with('error', 'Silakan tentukan tanggal sewa di halaman utama terlebih dahulu.');
         }
@@ -26,19 +27,16 @@ class CartController extends Controller
         ]);
 
         $variant = ProductVariant::with('product')->find($request->variant_id);
-        
-        // 2. Logika Cek Stok (Sesuai logika ketersediaan alat)
         $start = session('rental_start');
         $end = session('rental_end');
-        $stokTersedia = $variant->ketersediaanStok($start, $end); // Pastikan method ini ada di Model ProductVariant
+        $stokTersedia = $variant->ketersediaanStok($start, $end);
 
         $cart = session()->get('cart', []);
         $currentQtyInCart = isset($cart[$request->variant_id]) ? $cart[$request->variant_id]['qty'] : 0;
         $totalRequested = $currentQtyInCart + $request->qty;
 
-        // 3. Validasi: Apakah total permintaan (keranjang + input baru) melebihi stok?
         if ($totalRequested > $stokTersedia) {
-            return redirect()->back()->with('error', "Maaf, sisa stok hanya {$stokTersedia}. Anda sudah memiliki {$currentQtyInCart} di keranjang.");
+            return redirect()->back()->with('error', "Maaf, sisa stok hanya {$stokTersedia}.");
         }
 
         if(isset($cart[$request->variant_id])) {
@@ -51,7 +49,8 @@ class CartController extends Controller
                 "price" => $variant->harga_per_hari,
                 "image" => $variant->product->image,
                 "product_id" => $variant->product_id,
-                "variant_id" => $variant->id
+                "variant_id" => $variant->id,
+                "stok_maks" => $stokTersedia // TAMBAHKAN INI
             ];
         }
 
@@ -59,50 +58,77 @@ class CartController extends Controller
         return redirect()->back()->with('success', 'Alat berhasil ditambahkan ke keranjang!');
     }
 
+    public function update(Request $request)
+    {
+        $id = $request->id;
+        $qty = $request->qty;
+        $cart = session()->get('cart');
+
+        if (isset($cart[$id])) {
+            $variant = \App\Models\ProductVariant::find($id);
+            $start = \Carbon\Carbon::parse(session('rental_start'));
+            $end = \Carbon\Carbon::parse(session('rental_end'));
+            $days = $start->diffInDays($end) ?: 1;
+
+            $stokTersedia = $variant->ketersediaanStok(session('rental_start'), session('rental_end'));
+
+            if ($qty > $stokTersedia) { $qty = $stokTersedia; }
+            if ($qty < 1) { $qty = 1; }
+
+            $cart[$id]['qty'] = $qty;
+            $cart[$id]['stok_maks'] = $stokTersedia; // PASTIKAN TERUPDATE
+            session()->put('cart', $cart);
+
+            $grandTotal = 0;
+            foreach($cart as $item) {
+                $grandTotal += ($item['price'] * $item['qty']) * $days;
+            }
+
+            return response()->json([
+                'success' => true,
+                'new_qty' => $qty,
+                'stok_maks' => $stokTersedia, // KIRIM KE AJAX
+                'new_subtotal' => 'Rp ' . number_format(($cart[$id]['price'] * $qty) * $days, 0, ',', '.'),
+                'new_grand_total' => 'Rp ' . number_format($grandTotal, 0, ',', '.')
+            ]);
+        }
+        return response()->json(['success' => false], 404);
+    }
+
+    // App\Http\Controllers\CartController.php
+
     public function index()
     {
-        // Jika session tanggal hilang, kembalikan ke home
+        // 1. Jika session tanggal hilang, kembalikan ke home
         if (!session()->has('rental_start')) {
             return redirect('/')->with('info', 'Silakan pilih tanggal sewa ulang.');
         }
 
-        // Ambil data dari session, jika kosong beri array kosong [] bukan null
+        // 2. Ambil tanggal dari session agar variabel $start dan $end tersedia di blade
+        $start = session('rental_start');
+        $end = session('rental_end');
+
+        // 3. Ambil data dari session, jika kosong beri array kosong []
         $cart = session()->get('cart', []);
 
-        return view('cart.index', compact('cart'));
+        // 4. Tambahkan 'start' dan 'end' ke dalam compact
+        return view('cart.index', compact('cart', 'start', 'end'));
     }
 
-    public function remove(Request $request)
+    public function remove(Request $request) 
     {
-        if($request->id) {
-            $cart = session()->get('cart');
-            if(isset($cart[$request->id])) {
-                unset($cart[$request->id]);
-                session()->put('cart', $cart);
-            }
-            return redirect()->back()->with('success', 'Produk berhasil dihapus!');
-        }
-    }
+        $id = $request->id; // Mengambil ID dari input hidden yang kita buat di HTML
+        
+        $cart = session()->get('cart');
 
-    public function update(Request $request)
-    {
-        if($request->id && $request->qty) {
-            $cart = session()->get('cart');
-            $variant = ProductVariant::find($request->id);
-            
-            // Cek stok lagi untuk keamanan
-            $stokTersedia = $variant->ketersediaanStok(session('rental_start'), session('rental_end'));
-
-            if($request->qty > $stokTersedia) {
-                return redirect()->back()->with('error', 'Stok tidak mencukupi untuk jumlah tersebut.');
-            }
-
-            $cart[$request->id]["qty"] = $request->qty;
+        if(isset($cart[$id])) {
+            unset($cart[$id]);
             session()->put('cart', $cart);
-            
-            return redirect()->back()->with('success', 'Keranjang diperbarui.');
         }
+
+        return redirect()->back()->with('success', 'Alat berhasil dihapus!');
     }
+
     public function checkout()
     {
         $cart = session()->get('cart', []);
@@ -176,5 +202,52 @@ class CartController extends Controller
         session()->forget(['cart', 'rental_start', 'rental_end']);
 
         return redirect('/')->with('success', 'Pesanan #' . $rental->kode_booking . ' berhasil dibuat!');
+    }
+
+    public function katalogPage(Request $request)
+    {
+        // 1. Ambil tanggal dari URL, jika tidak ada gunakan input 'tanggal_mulai' (dari form search) 
+        // atau default ke hari ini
+        $start = $request->query('start') ?? $request->input('tanggal_mulai') ?? date('Y-m-d');
+        $end = $request->query('end') ?? $request->input('tanggal_selesai') ?? date('Y-m-d');
+
+        // 2. Simpan ke session agar konsisten dengan logika search Anda sebelumnya
+        session([
+            'rental_start' => $start,
+            'rental_end'   => $end
+        ]);
+
+        // 3. Gunakan logika pengecekan stok dari fungsi search
+        $products = Product::has('variants') 
+            ->with('variants')
+            ->get()
+            ->map(function ($product) use ($start, $end) {
+                $availableInAnyVariant = false;
+
+                foreach ($product->variants as $variant) {
+                    // Hitung jumlah yang sudah dibooking pada rentang tanggal tersebut
+                    $booked = \App\Models\RentalItem::where('variant_id', $variant->id)
+                        ->whereHas('rental', function ($q) use ($start, $end) {
+                            $q->whereIn('status', ['booking', 'diambil'])
+                            ->where(function ($query) use ($start, $end) {
+                                $query->whereBetween('tgl_sewa', [$start, $end])
+                                        ->orWhereBetween('tgl_kembali', [$start, $end]);
+                            });
+                        })->sum('qty');
+
+                    // Hitung sisa stok secara dinamis
+                    $variant->sisa = $variant->stok_total - $booked;
+                    
+                    if ($variant->sisa > 0) {
+                        $availableInAnyVariant = true;
+                    }
+                }
+
+                $product->is_available = $availableInAnyVariant;
+                return $product;
+            });
+
+        // 4. Kirim data ke view katalog
+        return view('katalog', compact('products', 'start', 'end'));
     }
 }

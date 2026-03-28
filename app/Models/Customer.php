@@ -13,7 +13,7 @@ class Customer extends Model
     protected $fillable = [
         'nama',
         'whatsapp',
-        'alamat',
+        'foto_ktp',
     ];
 
     public function rentals()

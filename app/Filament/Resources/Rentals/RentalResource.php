@@ -58,19 +58,53 @@ class RentalResource extends Resource
                     ->icon('heroicon-o-user')
                     ->schema([
                         Section::make()->schema([
-                            Forms\Components\Select::make('customer_id')
-                                ->relationship('customer', 'nama')
-                                ->searchable()
-                                ->preload()
-                                ->createOptionForm([
-                                    Forms\Components\TextInput::make('nama')->required(),
-                                    Forms\Components\TextInput::make('whatsapp')->required(),
-                                    Forms\Components\Textarea::make('alamat'),
-                                ])->required(),
                             Forms\Components\TextInput::make('kode_booking')
                                 ->default('BK-' . strtoupper(Str::random(6)))
                                 ->readonly(),
-                        ])->columns(2)
+                                
+                            Forms\Components\TextInput::make('temp_nama')
+                                ->label('Nama Pelanggan')
+                                ->required()
+                                ->afterStateHydrated(function ($state, $set, $record) {
+                                    // Saat edit, ambil nama dari relasi customer
+                                    if ($record && $record->customer) {
+                                        $set('temp_nama', $record->customer->nama);
+                                    }
+                                }),
+
+                            Forms\Components\TextInput::make('temp_whatsapp')
+                                ->label('Nomor WhatsApp')
+                                ->required()
+                                ->afterStateHydrated(function ($state, $set, $record) {
+                                    // Saat edit, ambil whatsapp dari relasi customer
+                                    if ($record && $record->customer) {
+                                        $set('temp_whatsapp', $record->customer->whatsapp);
+                                    }
+                                }),
+
+                            Forms\Components\FileUpload::make('temp_foto_ktp')
+                                ->label('Foto KTP')
+                                ->image()
+                                ->imageEditor()
+                                ->disk('public')
+                                ->directory('customer-ktp')
+                                ->helperText('Status rental akan otomatis berubah menjadi "DIAMBIL" setelah foto KTP disimpan.')
+                                ->visibility('public')
+                                ->imageEditor()
+                                ->columnSpanFull()
+                                // INI KUNCINYA: Mengambil data dari relasi customer saat form dimuat
+                                ->formatStateUsing(function ($record) {
+                                    // Jika record Rental ada dan punya relasi customer
+                                    if ($record && $record->customer) {
+                                        $path = $record->customer->foto_ktp;
+                                        // Kembalikan dalam format array agar preview muncul
+                                        return $path ? [$path] : [];
+                                    }
+                                    return [];
+                                })
+                                // Agar tidak mengganggu proses simpan otomatis ke tabel rentals
+                                ->dehydrated(false),
+                        ])
                     ]),
 
                 // STEP 2: ITEM PENYEWAAN

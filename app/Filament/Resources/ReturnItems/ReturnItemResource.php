@@ -26,6 +26,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 
+
 class ReturnItemResource extends Resource
 {
     protected static ?string $model = ReturnItem::class;
@@ -37,65 +38,95 @@ class ReturnItemResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return ReturnItemForm::configure($schema)->schema([
-            Section::make('Detail Pengembalian')
-                ->description('Data ini dibuat otomatis saat status rental diubah menjadi Kembali')
-                ->schema([
-                    TextInput::make('terlambat')
-                        ->label('Hari Terlambat')
-                        ->suffix('Hari')
-                        ->disabled(),
-                    
-                    TextInput::make('total_denda')
-                        ->label('Denda Keterlambatan')
-                        ->prefix('IDR')
-                        ->disabled()
-                        ->dehydrated(),
+        // SECTION 1: INFORMASI PENYEWA
+        Section::make('Informasi Penyewa')
+            ->description('Data identitas penyewa untuk verifikasi pengembalian')
+            ->schema([
+                Forms\Components\TextInput::make('kode_booking')
+                    ->label('Kode Booking')
+                    ->formatStateUsing(fn ($record) => $record->rental->kode_booking ?? '-')
+                    ->disabled(),
 
-                    TextInput::make('denda_kerusakan')
-                        ->label('Denda Kerusakan')
-                        ->numeric()
-                        ->prefix('IDR')
-                        ->default(0)
-                        ->live()
-                        ->afterStateUpdated(fn ($state, Set $set, Get $get) => 
-                            self::updateGrandTotal($get, $set)
-                        ),
-                ])->columns(2),
+                Forms\Components\TextInput::make('nama_penyewa')
+                    ->label('Nama Penyewa')
+                    ->formatStateUsing(fn ($record) => $record->rental->customer->nama ?? '-')
+                    ->disabled(),
 
-            Section::make('Pembayaran Akhir')
-                ->schema([
-                    Forms\Components\Placeholder::make('info_total')
-                        ->label('Total yang harus dibayar')
-                        ->content(function (Get $get, $record) {
-                            if (!$record) return "-";
-                            $totalSewa = $record->rental->total_bayar ?? 0;
-                            $dendaTelat = (float) ($get('total_denda') ?? 0);
-                            $dendaFisik = (float) ($get('denda_kerusakan') ?? 0);
-                            
-                            $totalAkhir = $totalSewa + $dendaTelat + $dendaFisik;
-                            return "IDR " . number_format($totalAkhir, 0, ',', '.');
-                        })
-                        ->live(),
-                    
-                    Forms\Components\Select::make('payment_method')
-                        ->label('Metode Pembayaran')
-                        ->options([
-                            'cash' => 'Cash',
-                            'transfer' => 'Transfer',
-                            'qris' => 'QRIS',
-                        ])
-                        ->required()
-                        ->default('cash'),
+                Forms\Components\TextInput::make('whatsapp_penyewa')
+                    ->label('Nomor WhatsApp')
+                    ->formatStateUsing(fn ($record) => $record->rental->customer->whatsapp ?? '-')
+                    ->disabled(),
 
-                    Forms\Components\Select::make('payment_status')
-                        ->label('Status Pembayaran')
-                        ->options([
-                            'lunas' => 'Sudah Dibayar & Selesai',
-                        ])
-                        ->required()
-                        ->live()
-                ])->columns(1)
-        ]);
+                Forms\Components\FileUpload::make('foto_ktp')
+                    ->label('Foto KTP')
+                    ->disk('public')
+                    ->formatStateUsing(fn ($record) => $record->rental->customer->foto_ktp ?? null)
+                    ->image()
+                    ->disabled() 
+                    ->columnSpanFull(),
+            ])
+            ->columns(1), // Mengatur kolom langsung di section (Lebih Aman)
+
+        // SECTION 2: GABUNGAN PENGEMBALIAN & PEMBAYARAN
+        Section::make('Penyelesaian Sewa')
+            ->description('Detail denda dan pelunasan pembayaran akhir')
+            ->schema([
+                // Input Denda
+                Forms\Components\TextInput::make('terlambat')
+                    ->label('Hari Terlambat')
+                    ->suffix('Hari')
+                    ->disabled(),
+                
+                Forms\Components\TextInput::make('total_denda')
+                    ->label('Denda Keterlambatan')
+                    ->prefix('IDR')
+                    ->disabled()
+                    ->dehydrated(),
+
+                Forms\Components\TextInput::make('denda_kerusakan')
+                    ->label('Denda Kerusakan')
+                    ->numeric()
+                    ->prefix('IDR')
+                    ->default(0)
+                    ->live()
+                    ->afterStateUpdated(fn ($state, Set $set, Get $get) => 
+                        self::updateGrandTotal($get, $set)
+                    ),
+            
+                // Input Pembayaran
+                Forms\Components\Placeholder::make('info_total')
+                    ->label('Total yang harus dibayar')
+                    ->content(function (Get $get, $record) {
+                        if (!$record) return "-";
+                        $totalSewa = $record->rental->total_bayar ?? 0;
+                        $dendaTelat = (float) ($get('total_denda') ?? 0);
+                        $dendaFisik = (float) ($get('denda_kerusakan') ?? 0);
+                        
+                        $totalAkhir = $totalSewa + $dendaTelat + $dendaFisik;
+                        return "IDR " . number_format($totalAkhir, 0, ',', '.');
+                    })
+                    ->live(),
+                
+                Forms\Components\Select::make('payment_method')
+                    ->label('Metode Pembayaran')
+                    ->options([
+                        'cash' => 'Cash',
+                        'transfer' => 'Transfer',
+                        'qris' => 'QRIS',
+                    ])
+                    ->required()
+                    ->default('cash'),
+
+                Forms\Components\Select::make('payment_status')
+                    ->label('Status Pembayaran')
+                    ->options([
+                        'lunas' => 'Sudah Dibayar & Selesai',
+                    ])
+                    ->required()
+                    ->live(),
+            ])
+            ->columns(1), // Mengatur kolom langsung di section (Lebih Aman)
+    ]);
     }
 
     public static function table(Table $table): Table
