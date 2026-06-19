@@ -280,4 +280,20 @@
     });
     </script>
 </body>
+</section>
+
+        @include('footer')
+
+    </div> <script>
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('tanggal_mulai').setAttribute('min', today);
+        document.getElementById('tanggal_selesai').setAttribute('min', today);
+
+        document.getElementById('tanggal_mulai').addEventListener('change', function() {
+            const tanggalMulai = this.value;
+            document.getElementById('tanggal_selesai').setAttribute('min', tanggalMulai);
+        });
+    </script>
+</body>
+</html>
 </html>
