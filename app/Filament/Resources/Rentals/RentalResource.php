@@ -51,207 +51,199 @@ class RentalResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return RentalForm::configure($schema)
-        ->components([
-            Wizard::make([
-                // STEP 1: DATA PELANGGAN
-                Step::make('Data Pelanggan')
-                    ->icon('heroicon-o-user')
-                    ->schema([
-                        Section::make()->schema([
-                            Forms\Components\TextInput::make('kode_booking')
-                                ->default('BK-' . strtoupper(Str::random(6)))
-                                ->readonly(),
-                                
-                            Forms\Components\TextInput::make('temp_nama')
-                                ->label('Nama Pelanggan')
-                                ->required()
-                                ->afterStateHydrated(function ($state, $set, $record) {
-                                    // Saat edit, ambil nama dari relasi customer
-                                    if ($record && $record->customer) {
-                                        $set('temp_nama', $record->customer->nama);
-                                    }
-                                }),
-
-                            Forms\Components\TextInput::make('temp_whatsapp')
-                                ->label('Nomor WhatsApp')
-                                ->required()
-                                ->afterStateHydrated(function ($state, $set, $record) {
-                                    // Saat edit, ambil whatsapp dari relasi customer
-                                    if ($record && $record->customer) {
-                                        $set('temp_whatsapp', $record->customer->whatsapp);
-                                    }
-                                }),
-
-                            Forms\Components\FileUpload::make('temp_foto_ktp')
-                                ->label('Foto KTP')
-                                ->image()
-                                ->imageEditor()
-                                ->disk('public')
-                                ->directory('customer-ktp')
-                                ->helperText('Status rental akan otomatis berubah menjadi "DIAMBIL" setelah foto KTP disimpan.')
-                                ->visibility('public')
-                                ->imageEditor()
-                                ->columnSpanFull()
-                                // INI KUNCINYA: Mengambil data dari relasi customer saat form dimuat
-                                ->formatStateUsing(function ($record) {
-                                    // Jika record Rental ada dan punya relasi customer
-                                    if ($record && $record->customer) {
-                                        $path = $record->customer->foto_ktp;
-                                        // Kembalikan dalam format array agar preview muncul
-                                        return $path ? [$path] : [];
-                                    }
-                                    return [];
-                                })
-                                // Agar tidak mengganggu proses simpan otomatis ke tabel rentals
-                                ->dehydrated(false),
-                        ])
-                    ]),
-
-                // STEP 2: ITEM PENYEWAAN
-                Step::make('Item Penyewaan')
-                    ->icon('heroicon-o-shopping-cart')
-                    ->schema([
-                        Section::make('Waktu Sewa')
-                            ->schema([
-                                Forms\Components\DatePicker::make('tgl_sewa')
+            ->components([
+                Wizard::make([
+                    // STEP 1: DATA PELANGGAN
+                    Step::make('Data Pelanggan')
+                        ->icon('heroicon-o-user')
+                        ->schema([
+                            Section::make()->schema([
+                                Forms\Components\TextInput::make('kode_booking')
+                                    ->default('BK-' . strtoupper(Str::random(6)))
+                                    ->readonly(),
+                                    
+                                Forms\Components\TextInput::make('temp_nama')
+                                    ->label('Nama Pelanggan')
                                     ->required()
-                                    ->live()
-                                    ->afterStateUpdated(fn (Get $get, Set $set) => self::updateTotalHarga($get, $set)),
-                                Forms\Components\DatePicker::make('tgl_kembali')
-                                    ->required()
-                                    ->live()
-                                    ->afterStateUpdated(fn (Get $get, Set $set) => self::updateTotalHarga($get, $set)),
-                            ])->columns(2),
-                        
-                        Forms\Components\Repeater::make('items')
-                            ->relationship('items')
-                            ->live()
-                            ->afterStateUpdated(fn (Get $get, Set $set) => self::updateTotalHarga($get, $set))
-                            ->schema([
-                                Forms\Components\Select::make('variant_id')
-                                    ->label('Alat')
-                                    ->options(ProductVariant::with('product')->get()->mapWithKeys(fn ($v) => [
-                                        $v->id => "{$v->product->nama_alat} ({$v->size})"
-                                    ]))
-                                    ->required()
-                                    ->live()
-                                    ->afterStateUpdated(function ($state, Set $set, Get $get) {
-                                        $variant = ProductVariant::find($state);
-                                        $set('harga_unit', $variant?->harga_per_hari ?? 0);
-                                        self::updateTotalHarga($get, $set);
+                                    ->afterStateHydrated(function ($state, $set, $record) {
+                                        // Saat edit, ambil nama dari relasi customer
+                                        if ($record && $record->customer) {
+                                            $set('temp_nama', $record->customer->nama);
+                                        }
                                     }),
 
-                                Forms\Components\TextInput::make('qty')
-                                    ->label('Jumlah')
-                                    ->numeric()
-                                    ->default(1)
+                                Forms\Components\TextInput::make('temp_whatsapp')
+                                    ->label('Nomor WhatsApp')
                                     ->required()
-                                    ->live()
-                                    ->afterStateUpdated(fn (Get $get, Set $set) => self::updateTotalHarga($get, $set))
-                                    // Di dalam Repeater -> schema -> TextInput 'qty'
-                                    ->rules([
-                                        fn (Get $get): \Closure => function (string $attribute, $value, \Closure $fail) use ($get) {
+                                    ->afterStateHydrated(function ($state, $set, $record) {
+                                        // Saat edit, ambil whatsapp dari relasi customer
+                                        if ($record && $record->customer) {
+                                            $set('temp_whatsapp', $record->customer->whatsapp);
+                                        }
+                                    }),
+
+                                Forms\Components\FileUpload::make('temp_foto_ktp')
+                                    ->label('Foto KTP')
+                                    ->image()
+                                    ->imageEditor()
+                                    ->disk('public')
+                                    ->directory('customer-ktp')
+                                    ->helperText('Status rental akan otomatis berubah menjadi "DIAMBIL" setelah foto KTP disimpan.')
+                                    ->visibility('public')
+                                    ->columnSpanFull()
+                                    // Mengambil data dari relasi customer saat form dimuat
+                                    ->formatStateUsing(function ($record) {
+                                        // Jika record Rental ada dan punya relasi customer
+                                        if ($record && $record->customer) {
+                                            $path = $record->customer->foto_ktp;
+                                            // Kembalikan dalam format array agar preview muncul
+                                            return $path ? [$path] : [];
+                                        }
+                                        return [];
+                                    })
+                                    // Agar tidak mengganggu proses simpan otomatis ke tabel rentals
+                                    ->dehydrated(false),
+                            ])
+                        ]),
+
+                    // STEP 2: ITEM PENYEWAAN
+                    Step::make('Item Penyewaan')
+                        ->icon('heroicon-o-shopping-cart')
+                        ->schema([
+                            
+                            Section::make('Waktu Sewa')
+                                ->schema([
+                                    Forms\Components\DatePicker::make('tgl_sewa')
+                                        ->required()
+                                        ->live()
+                                        ->afterStateUpdated(fn (Get $get, Set $set) => self::updateTotalHarga($get, $set)),
+                                    Forms\Components\DatePicker::make('tgl_kembali')
+                                        ->required()
+                                        ->live()
+                                        ->afterStateUpdated(fn (Get $get, Set $set) => self::updateTotalHarga($get, $set)),
+                                ])->columns(2),
+                            
+                            Forms\Components\Repeater::make('items')
+                                ->relationship('items')
+                                ->live()
+                                ->afterStateUpdated(fn (Get $get, Set $set) => self::updateTotalHarga($get, $set))
+                                ->schema([
+                                    Forms\Components\Select::make('variant_id')
+                                        ->label('Alat')
+                                        ->options(ProductVariant::with('product')->get()->mapWithKeys(fn ($v) => [
+                                            $v->id => "{$v->product->nama_alat} ({$v->size})"
+                                        ]))
+                                        ->required()
+                                        ->live()
+                                        ->afterStateUpdated(function ($state, Set $set, Get $get) {
+                                            $variant = ProductVariant::find($state);
+                                            $set('harga_unit', $variant?->harga_per_hari ?? 0);
+                                            self::updateTotalHarga($get, $set);
+                                        }),
+
+                                    Forms\Components\TextInput::make('qty')
+                                        ->label('Jumlah')
+                                        ->numeric()
+                                        ->default(1)
+                                        ->required()
+                                        ->live()
+                                        ->afterStateUpdated(fn (Get $get, Set $set) => self::updateTotalHarga($get, $set))
+                                        ->rules([
+                                            fn (Get $get): \Closure => function (string $attribute, $value, \Closure $fail) use ($get) {
+                                                $variantId = $get('variant_id');
+                                                $tglSewa = $get('../../tgl_sewa');
+                                                $tglKembali = $get('../../tgl_kembali');
+                                                // Ambil ID rental yang sedang diedit (null kalau lagi Create)
+                                                $currentRentalId = $get('../../id'); 
+
+                                                if (!$variantId || !$tglSewa || !$tglKembali) return;
+
+                                                $variant = ProductVariant::find($variantId);
+                                                if (!$variant) return;
+
+                                                $tersewa = RentalItem::where('variant_id', $variantId)
+                                                    ->whereHas('rental', function ($query) use ($tglSewa, $tglKembali, $currentRentalId) {
+                                                        $query->whereIn('status', ['booking', 'diambil'])
+                                                            // PENTING: Jangan hitung pesanan ini sendiri!
+                                                            ->when($currentRentalId, fn($q) => $q->where('id', '!=', $currentRentalId))
+                                                            ->where(function ($q) use ($tglSewa, $tglKembali) {
+                                                                $q->whereBetween('tgl_sewa', [$tglSewa, $tglKembali])
+                                                                  ->orWhereBetween('tgl_kembali', [$tglSewa, $tglKembali]);
+                                                            });
+                                                    })->sum('qty');
+
+                                                $stokTersedia = $variant->stok_total - $tersewa;
+
+                                                if ($value > $stokTersedia) {
+                                                    $fail("Stok tidak cukup. Tersedia: {$stokTersedia} unit.");
+                                                }
+                                            },
+                                        ])
+                                        ->helperText(function (Get $get) {
                                             $variantId = $get('variant_id');
                                             $tglSewa = $get('../../tgl_sewa');
                                             $tglKembali = $get('../../tgl_kembali');
-                                            // Ambil ID rental yang sedang diedit (null kalau lagi Create)
-                                            $currentRentalId = $get('../../id'); 
+                                            $currentRentalId = $get('../../id');
 
-                                            if (!$variantId || !$tglSewa || !$tglKembali) return;
-
+                                            if (!$variantId) return "Pilih alat terlebih dahulu.";
+                                            
                                             $variant = ProductVariant::find($variantId);
-                                            if (!$variant) return;
+                                            if (!$variant) return null;
 
                                             $tersewa = RentalItem::where('variant_id', $variantId)
-                                                ->whereHas('rental', function ($query) use ($tglSewa, $tglKembali, $currentRentalId) {
+                                                ->whereHas('rental', function ($query) use ($currentRentalId) {
                                                     $query->whereIn('status', ['booking', 'diambil'])
-                                                        // PENTING: Jangan hitung pesanan ini sendiri!
-                                                        ->when($currentRentalId, fn($q) => $q->where('id', '!=', $currentRentalId))
-                                                        ->where(function ($q) use ($tglSewa, $tglKembali) {
-                                                            $q->whereBetween('tgl_sewa', [$tglSewa, $tglKembali])
-                                                            ->orWhereBetween('tgl_kembali', [$tglSewa, $tglKembali]);
-                                                        });
+                                                        ->when($currentRentalId, fn($q) => $q->where('id', '!=', $currentRentalId));
                                                 })->sum('qty');
 
-                                            $stokTersedia = $variant->stok_total - $tersewa;
+                                            $sisa = $variant->stok_total - $tersewa;
+                                            return "Tersedia di tanggal tsb: {$sisa} unit (Gudang: {$variant->stok_total})";
+                                        }),
+                                    Forms\Components\Hidden::make('harga_unit')->dehydrated(),
+                                    Forms\Components\Hidden::make('subtotal')->dehydrated(),
+                                ])->columns(2),
 
-                                            if ($value > $stokTersedia) {
-                                                $fail("Stok tidak cukup. Tersedia: {$stokTersedia} unit.");
-                                            }
-                                        },
-                                    ])
-                                    ->helperText(function (Get $get) {
-                                        $variantId = $get('variant_id');
-                                        $tglSewa = $get('../../tgl_sewa');
-                                        $tglKembali = $get('../../tgl_kembali');
-                                        $currentRentalId = $get('../../id');
+                            Forms\Components\Placeholder::make('display_total')
+                                ->label('Total Biaya Sementara')
+                                ->content(fn (Get $get) => 'Rp ' . number_format($get('total_bayar') ?? 0, 0, ',', '.')),
+                        ]),
 
-                                        if (!$variantId) return "Pilih alat terlebih dahulu.";
-                                        
-                                        $variant = ProductVariant::find($variantId);
-                                        if (!$variant) return null;
-
-                                        $tersewa = RentalItem::where('variant_id', $variantId)
-                                            ->whereHas('rental', function ($query) use ($currentRentalId) {
-                                                $query->whereIn('status', ['booking', 'diambil'])
-                                                    ->when($currentRentalId, fn($q) => $q->where('id', '!=', $currentRentalId));
-                                            })->sum('qty');
-
-                                        $sisa = $variant->stok_total - $tersewa;
-                                        return "Tersedia di tanggal tsb: {$sisa} unit (Gudang: {$variant->stok_total})";
-                                    }),
-                                Forms\Components\Hidden::make('harga_unit')->dehydrated(),
-                                Forms\Components\Hidden::make('subtotal')->dehydrated(),
-                            ])->columns(2),
-
-                        Forms\Components\Placeholder::make('display_total')
-                            ->label('Total Biaya Sementara')
-                            ->content(fn (Get $get) => 'Rp ' . number_format($get('total_bayar') ?? 0, 0, ',', '.')),
-                    ]),
-
-                // STEP 3: STATUS & PEMBAYARAN
-                Step::make('Status Akhir')
-                    ->icon('heroicon-o-check-circle')
-                    ->schema([
-                        Section::make()->schema([
-                            Forms\Components\Select::make('status')
-                                ->options([
-                                    'booking' => 'Booking',
-                                    'diambil' => 'Diambil',
-                                    'kembali' => 'Kembali',
-                                    'selesai' => 'Selesai',
-                                    'cancel' => 'Cancel',
-                                ])->default('booking')->required(),
-                            Forms\Components\Select::make('payment_status')
-                                ->options([
-                                    'belum_bayar' => 'Belum Bayar',
-                                    'sudah_bayar' => 'Sudah Bayar',
-                                ])->default('belum_bayar')->required(),
-                            Forms\Components\TextInput::make('total_bayar')
-                                ->label('Total Biaya Sewa (Final)')
-                                ->numeric()
-                                ->prefix('Rp')
-                                ->readonly()
-                                ->dehydrated(),
-                        ])->columns(2)
-                    ]),
-            ])->columnSpanFull()->skippable()
-        ]);
+                    // STEP 3: STATUS & PEMBAYARAN
+                    Step::make('Status Akhir')
+                        ->icon('heroicon-o-check-circle')
+                        ->schema([
+                            Section::make()->schema([
+                                Forms\Components\Select::make('status')
+                                    ->options([
+                                        'booking' => 'Booking',
+                                        'diambil' => 'Diambil',
+                                        'kembali' => 'Kembali',
+                                        'selesai' => 'Selesai',
+                                        'cancel' => 'Cancel',
+                                    ])->default('booking')->required(),
+                                Forms\Components\Select::make('payment_status')
+                                    ->options([
+                                        'belum_bayar' => 'Belum Bayar',
+                                        'sudah_bayar' => 'Sudah Bayar',
+                                    ])->default('belum_bayar')->required(),
+                                Forms\Components\TextInput::make('total_bayar')
+                                    ->label('Total Biaya Sewa (Final)')
+                                    ->numeric()
+                                    ->prefix('Rp')
+                                    ->readonly()
+                                    ->dehydrated(),
+                            ])->columns(2)
+                        ]),
+                ])->columnSpanFull()->skippable()
+            ]);
     }
 
     public static function table(Table $table): Table
     {
         return RentalsTable::configure($table)
             ->defaultGroup('status')
-            // Menerapkan class warna ke SELURUH BARIS
-            ->recordClasses(fn (Rental $record) => match ($record->status) {
-                'booking' => 'status-booking',
-                'diambil' => 'status-diambil',
-                'kembali' => 'status-kembali',
-                'selesai' => 'status-selesai',
-                'cancel'  => 'status-cancel',
-                default   => null,
-            })
+            // Tetap kosongkan recordClasses agar background full sebarisnya hilang
+            ->recordClasses(fn (Rental $record) => null)
             ->columns([
                 Tables\Columns\TextColumn::make('kode_booking')
                     ->label('Booking Code')
@@ -274,7 +266,6 @@ class RentalResource extends Resource
                     ->label('Items')
                     ->state(function (Rental $record) {
                         return $record->items->map(function ($item) {
-                            // Mengambil nama alat dan size dari variant
                             $namaAlat = $item->variant->product->nama_alat;
                             $size = $item->variant->size;
                             $qty = $item->qty;
@@ -285,6 +276,7 @@ class RentalResource extends Resource
                     ->listWithLineBreaks()
                     ->bulleted(),
 
+                // BAGIAN UTAMA DENGAN INLINE STYLE INJECTION
                 Tables\Columns\SelectColumn::make('status')
                     ->label('Status Sewa')
                     ->options(function (Rental $record) {
@@ -304,23 +296,53 @@ class RentalResource extends Resource
                             default   => [],
                         };
                     })
-                    // Matikan input jika status Selesai atau Cancel
                     ->disabled(fn (Rental $record) => in_array($record->status, ['kembali', 'selesai', 'cancel']))
                     ->selectablePlaceholder(false)
-                    ->extraAttributes(['class' => 'clean-select']),
+                    
+                    // 1. Bersihkan pembungkus luar
+                    ->extraAttributes([
+                        'style' => 'padding: 0 !important; background: transparent !important; border: none !important;'
+                    ])
+                    
+                    // 2. Warnai LANGSUNG bagian dalam kotak input select-nya
+                    ->extraInputAttributes(function (Rental $record) {
+                        $bgColor = match ($record->status) {
+                            'booking' => '#f59e0b',   // Oranye
+                            'diambil' => '#2563eb',   // Biru
+                            'kembali' => '#14940d',   // Toska
+                            'selesai' => '#0891b2',   // Hijau
+                            'cancel'  => '#e11d48',   // Merah
+                            default   => '#6b7280',
+                        };
 
-                // Tables\Columns\SelectColumn::make('payment_status')
-                //     ->label('Status Bayar')
-                //     ->options([
-                //         'belum_bayar' => 'Belum Bayar',
-                //         'sudah_bayar' => 'Sudah Bayar',
-                //     ])
-                //     ->selectablePlaceholder(false)
-                //     ->extraAttributes(['class' => 'clean-select']),
+                        return [
+                            'style' => "
+                                background-color: {$bgColor} !important;
+                                color: #ffffff !important;
+                                font-weight: 600 !important;
+                                border-color: {$bgColor} !important;
+                                border-radius: 0.375rem !important;
+                                cursor: pointer;
+                                opacity: 1 !important;
+                                -webkit-text-fill-color: #ffffff !important;
+                            ",
+                        ];
+                    }),
 
                 Tables\Columns\TextColumn::make('total_bayar')
                     ->label('Total')
-                    ->money('IDR'),
+                    ->money('IDR')
+                    ->description(fn () => new \Illuminate\Support\HtmlString("
+                        <style>
+                            .fi-ta-table select option,
+                            table select option,
+                            .fi-ta-record select option {
+                                color: #111827 !important;
+                                background-color: #ffffff !important;
+                                -webkit-text-fill-color: #111827 !important;
+                            }
+                        </style>
+                    ")),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
@@ -334,7 +356,6 @@ class RentalResource extends Resource
             ]);
     }
     
-    // Di RentalResource.php
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
@@ -372,7 +393,6 @@ class RentalResource extends Resource
                     $hargaUnit = $variant->harga_per_hari;
                     $subtotal = ($hargaUnit * $qty) * $durasi;
                     
-                    // Set value secara spesifik ke index repeater agar masuk database
                     $set("items.{$key}.subtotal", $subtotal);
                     $set("items.{$key}.harga_unit", $hargaUnit);
                     
@@ -388,13 +408,12 @@ class RentalResource extends Resource
     {
         return [];
     }
+
     public static function getNavigationBadge(): ?string
     {
-        // Menampilkan jumlah rental yang statusnya 'booking'
         return static::getModel()::where('status', 'booking')->count();
     }
 
-    // Opsional: Mengubah warna badge menjadi oranye/kuning
     public static function getNavigationBadgeColor(): ?string
     {
         return 'warning';

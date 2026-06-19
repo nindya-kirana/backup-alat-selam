@@ -387,7 +387,7 @@
                 <div class="alert alert-error">{{ session('error') }}</div>
             @endif
             @if(session('success'))
-                <div class="alert alert-success">{{ session('success') }}</div>
+                <div id="success-alert" class="alert alert-success">{{ session('success') }}</div>
             @endif
             <h1>{{ $product->nama_alat }}</h1>
             
@@ -395,7 +395,7 @@
                 {{ $product->deskripsi }}
             </div>
 
-            <form action="{{ route('cart.add') }}" method="POST">
+            <form id="add-to-cart-form" action="{{ route('cart.add') }}" method="POST">
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                 <input type="hidden" name="variant_id" id="selected_variant_id" required>
@@ -494,14 +494,24 @@
         window.addEventListener('DOMContentLoaded', (event) => {
             const defaultActive = document.querySelector('.variant-btn.active');
             if (defaultActive) {
-                // Ambil data dari atribut tombol yang sudah ditandai 'active' oleh Laravel
                 const id = defaultActive.getAttribute('data-id');
                 const stok = defaultActive.getAttribute('data-stok');
-                // Panggil fungsi select agar JavaScript memproses stok dan harganya
                 selectVariant(defaultActive, id, stok);
             } else {
                 document.getElementById('stock-display').innerText = "Stok tidak tersedia";
                 document.getElementById('submit-btn').innerText = "OUT OF STOCK";
+            }
+
+            const successAlert = document.getElementById('success-alert');
+            if (successAlert) {
+                setTimeout(() => {
+                    successAlert.style.transition = "opacity 0.5s ease";
+                    successAlert.style.opacity = "0";
+                    
+                    setTimeout(() => {
+                        successAlert.remove();
+                    }, 500);
+                }, 6000); // 3000 ms = 3 detik langsung hilang
             }
         });
 
@@ -513,6 +523,36 @@
             }
             updateQtyButtons();
         }
+
+        window.addEventListener('DOMContentLoaded', (event) => {
+            const successAlert = document.getElementById('success-alert');
+            if (successAlert) {
+                setTimeout(() => {
+                    successAlert.style.transition = "opacity 0.5s ease";
+                    successAlert.style.opacity = "0";
+                    setTimeout(() => {
+                        successAlert.remove();
+                    }, 500);
+                }, 30000);
+            }
+        });
+
     </script>
 </body>
+</section>
+
+        @include('footer')
+
+    </div> <script>
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('tanggal_mulai').setAttribute('min', today);
+        document.getElementById('tanggal_selesai').setAttribute('min', today);
+
+        document.getElementById('tanggal_mulai').addEventListener('change', function() {
+            const tanggalMulai = this.value;
+            document.getElementById('tanggal_selesai').setAttribute('min', tanggalMulai);
+        });
+    </script>
+</body>
+</html>
 </html>

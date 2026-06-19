@@ -423,14 +423,7 @@
         <div class="navbar-left">
             <a href="/" class="logo"><img src="/images/logo-seacrest.png" alt="Seacrest Logo"></a>
         </div>
-        <div class="navbar-center">
-            <div class="search-container">
-                <svg class="search-icon-svg" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <input type="text" id="search-product" class="search-input" placeholder="Cari Alat">
-            </div>
-        </div>
+
         <div class="navbar-right">
             <a href="{{ route('cart.index') }}" class="cart-wrapper">
                 <svg class="cart-icon-svg" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -558,32 +551,24 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-        const searchInput = document.getElementById('search-product');
-        const productContainer = document.getElementById('product-display-container'); // Pastikan ID ini sesuai dengan pembungkus daftar produkmu
 
-        let timeout = null;
-
-        searchInput.addEventListener('keyup', function() {
-            clearTimeout(timeout);
-            const query = this.value;
-
-            // Tunggu 300ms setelah user berhenti mengetik baru kirim request
-            timeout = setTimeout(function() {
-                fetch(`{{ route('products.search') }}?query=${query}`, {
-                    method: 'GET',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
-                })
-                .then(response => response.text())
-                .then(data => {
-                    // Ganti isi container produk dengan hasil pencarian
-                    productContainer.innerHTML = data;
-                })
-                .catch(error => console.error('Error:', error));
-            }, 300);
-        });
     });
     </script>
 </body>
+</section>
+
+        @include('footer')
+
+    </div> <script>
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('tanggal_mulai').setAttribute('min', today);
+        document.getElementById('tanggal_selesai').setAttribute('min', today);
+
+        document.getElementById('tanggal_mulai').addEventListener('change', function() {
+            const tanggalMulai = this.value;
+            document.getElementById('tanggal_selesai').setAttribute('min', tanggalMulai);
+        });
+    </script>
+</body>
+</html>
 </html>

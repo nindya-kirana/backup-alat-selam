@@ -537,6 +537,74 @@
         .inv-logo-small { width: 80px; margin-bottom: 10px; }
         .inv-barcode { width: 100%; height: 60px; background: url('https://bwipjs-api.metafloor.com/?bcid=code128&text=${encodeURIComponent(bookingCode)}&scale=2&rotate=N&includetext=false') no-repeat center; background-size: contain; margin-top: 10px; }
         .inv-booking-code { font-family: monospace; font-size: 14px; font-weight: bold; margin-top: 5px; }
+        
+        /* --- ATURAN SEWA STYLE --- */
+        .rules-section {
+            margin-top: -60px; /* Menyesuaikan dengan offset negatif form-group kamu */
+            position: relative;
+            color: #003d2b;
+        }
+
+        .rules-title {
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .rule-item {
+            margin-bottom: 25px;
+        }
+
+        .rule-item h3 {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .rule-item p {
+            font-size: 15px;
+            line-height: 1.5;
+            font-weight: 600;
+            color: #1a5c4a;
+            margin-left: 0;
+        }
+
+        .rule-list {
+            list-style: none;
+            margin-top: 8px;
+        }
+
+        .rule-list li {
+            position: relative;
+            padding-left: 20px;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .rule-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .contact-info {
+            margin-top: 30px;
+            font-weight: 800;
+        }
+
+        .contact-info a {
+            color: #003d2b;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+        }
     </style>
 </head>
 
@@ -614,6 +682,36 @@
                         required>
                 </div>
             </form>
+            <div class="rules-section">
+                <h2 class="rules-title">ATURAN SEWA</h2>
+
+                <div class="rule-item">
+                    <h3>1. Lokasi Pengambilan Barang</h3>
+                    <p>Penyewa wajib mengambil langsung alat selam yang telah dipesan di kantor SeaCrest pada alamat berikut:</p>
+                    <p style="margin-top: 5px;"> Jl. Taman Puri II No.16 Blok B1, Padangsari, Kec. Banyumanik, Kota Semarang, Jawa Tengah 50267, Indonesia</p>
+                </div>
+
+                <div class="rule-item">
+                    <h3>2. Jangka Waktu Sewa & Denda Keterlambatan</h3>
+                    <p>Barang yang disewa wajib dikembalikan paling lambat 5 hari sejak tanggal pengambilan. Apabila barang tidak dikembalikan setelah melebihi jangka waktu tersebut, penyewa akan dikenakan denda sebesar Rp50.000,00 per hari</p>
+                </div>
+
+                <div class="rule-item">
+                    <h3>3. Kelengkapan Administrasi Pengambilan Barang</h3>
+                    <ul class="rule-list">
+                        <li>Membawa bukti pemesanan (invoice) yang telah diunduh</li>
+                        <li>Menyerahkan fotokopi tanda pengenal resmi (KTP) yang masih berlaku.</li>
+                    </ul>
+                </div>
+
+                <div class="contact-info">
+                    <span>Informasi & Konfirmasi Sewa:</span>
+                    <a href="tel:+6281315606093">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.15 15.15 0 006.59 6.59l2.2-2.2a1 1 0 011.11-.27 11.72 11.72 0 003.7.59 1 1 0 011 1v3.59a1 1 0 01-1 1A16 16 0 013 4a1 1 0 011-1h3.59a1 1 0 011 1 11.72 11.72 0 00.59 3.7 1 1 0 01-.27 1.11z"/></svg>
+                        62 813-1560-6093
+                    </a>
+                </div>
+            </div>
         </div>
 
         <div class="summary-section">
@@ -698,6 +796,26 @@
             <div class="inv-total-section">
                 <div class="inv-total-row"><span>Total</span><span>Rp {{ number_format($totalPricePerDay * $days, 0, ',', '.') }}</span></div>
             </div>
+
+            <div class="inv-rules-section" style="margin-top: 15px; font-size: 11px; text-align: left; color: #333; line-height: 1.4;">
+                <div class="inv-dashed" style="border-top: 1px dashed #aaa; margin: 10px 0;"></div>
+                <strong style="display: block; text-align: center; margin-bottom: 5px; font-size: 12px;">ATURAN SEWA</strong>
+                
+                <p style="margin-bottom: 5px;"><strong>1. Lokasi Pengambilan Barang</strong><br>
+                Penyewa wajib mengambil langsung alat di kantor SeaCrest:<br>
+                Jl. Taman Puri II No.16 Blok B1, Padangsari, Kec. Banyumanik, Semarang.</p>
+                
+                <p style="margin-bottom: 5px;"><strong>2. Jangka Waktu & Denda</strong><br>
+                Kembali paling lambat 5 hari. Lewat dari itu denda Rp50.000,00/hari.</p>
+                
+                <p style="margin-bottom: 5px;"><strong>3. Administrasi</strong><br>
+                Membawa bukti invoice ini dan fotokopi KTP yang berlaku.</p>
+                
+                <div style="margin-top: 8px; text-align: center; font-weight: bold;">
+                    Konfirmasi: 62 813-1560-6093
+                </div>
+            </div>
+
             <div class="inv-info-row"></div>
             <div class="inv-footer">
                 <div class="inv-dashed"></div>
@@ -759,9 +877,42 @@
             document.getElementById('inv-items-list').innerHTML = rows;
             const bookingCode = document.getElementById('inv-code-val').innerText;
 
-            // 5. GENERATE IMAGE INVOICE (Loading)
+            let daftarAlatWA = "";
+            @foreach($cart as $item)
+            daftarAlatWA += "- {{ $item['name'] }} ({{ $item['size'] ?? 'All Size' }}) x {{ $item['qty'] }}\n";
+            @endforeach
+
+            const aturanWA = 
+                "*ATURAN SEWA*\n\n" +
+                "1. *Lokasi Pengambilan Barang*\n" +
+                "Penyewa wajib mengambil langsung alat di kantor SeaCrest:\n" +
+                "Jl. Taman Puri II No.16 Blok B1, Padangsari, Kec. Banyumanik, Semarang.\n\n" +
+                "2. *Jangka Waktu & Denda*\n" +
+                "Kembali paling lambat 5 hari. Lewat dari itu denda *Rp50.000,00/hari*.\n\n" +
+                "3. *Administrasi*\n" +
+                "- Membawa bukti invoice ini.\n" +
+                "- Fotokopi KTP yang berlaku.\n\n" +
+                "*Konfirmasi:* 62 813-1560-6093";
+
+            const yakin = await Swal.fire({
+                title: 'Siap Buat Pesanan?',
+                text: 'Pastikan nama, nomor telepon, dan rincian alat yang akan disewa sudah sesuai.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#003d2b', // Menyesuaikan warna tema hijau SeaCrest di image_4b6422.png
+                cancelButtonColor: 'rgb(107, 149, 161)',
+                confirmButtonText: 'Sudah',
+                cancelButtonText: 'Cek Lagi'
+            });
+
+            // Jika user klik "Cek Lagi" / batal, hentikan proses pembungkusan data
+            if (!yakin.isConfirmed) {
+                return;
+            }
+
+// 5. GENERATE IMAGE INVOICE (Loading)
             Swal.fire({ 
-                title: 'Menyiapkan Invoice...', 
+                title: 'Menyiapkan Invoice dan Memproses Pesanan...', 
                 allowOutsideClick: false, 
                 didOpen: () => { Swal.showLoading(); } 
             });
@@ -775,97 +926,49 @@
             });
             const imageData = canvas.toDataURL("image/png");
 
+            // 6. PROSES OTOMATIS (Tanpa Pop-up Konfirmasi)
+            
+            // A. Download Otomatis Invoice untuk Penyewa
+            const link = document.createElement('a');
+            link.download = `Invoice-${bookingCode}.png`;
+            link.href = imageData;
+            link.click();
+
+            // B. Siapkan Pesan WhatsApp Admin
+            const pesan = encodeURIComponent(
+                `*INVOICE SEWA SEACREST*\n` +
+                `-----------------------------------------------\n` +
+                `*Kode Booking:* ${bookingCode}\n` +
+                `*Nama:* ${nama}\n` +
+                `*No. Telepon:* ${whatsappRaw}\n` +
+                `*Total Bayar:* Rp {{ number_format($totalPricePerDay * $days, 0, ',', '.') }}\n\n` +
+                `*Rincian Alat:*\n${daftarAlatWA}\n` +
+                `${aturanWA}\n\n`
+            );
+
+            // C. Buka WhatsApp Admin di Tab Baru
+            window.open(`https://wa.me/6285975290558?text=${pesan}`, '_blank');
+
+            // D. Matikan Loading & Langsung Kirim Data ke Database Admin
             Swal.close();
-
-            // 6. POP-UP KONFIRMASI DENGAN TOMBOL TERPISAH
-            // 6. POP-UP KONFIRMASI DENGAN LAYOUT TOMBOL BARU
-            Swal.fire({
-                title: 'Pesanan Berhasil Disiapkan!',
-                html: `
-                    <button type="button" onclick="Swal.close()" 
-                        style="position: absolute; 
-                            top: 15px; 
-                            right: 15px; 
-                            background: #de1d1d; 
-                            border: 2px solid #000; /* Border kotak hitam */
-                            border-radius: 4px;      /* Membuat sudut sedikit tidak tajam, hapus jika ingin kotak sempurna */
-                            width: 35px;             /* Menyamakan lebar dan tinggi agar kotak sempurna */
-                            height: 35px; 
-                            display: flex; 
-                            align-items: center; 
-                            justify-content: center; 
-                            font-size: 24px; 
-                            cursor: pointer; 
-                            color: #fdfdfd; 
-                            padding: 0; 
-                            line-height: 1;">
-                        &times;
-                    </button>
-
-                    <p style="margin-bottom: 15px; font-size: 14px;">Silakan download invoice sebelum menyelesaikan pesanan.</p>
-                    
-                    <div style="background: #f9f9f9; padding: 15px; border-radius: 15px; margin-bottom: 25px;">
-                        <img src="${imageData}" style="width: 100%; max-width: 250px; border-radius: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
-                    </div>
-
-                    <div style="display: flex; gap: 10px; justify-content: center;">
-                        <button id="btn-download-inv" class="swal2-styled" 
-                            style="flex: 1; margin: 0; padding: 12px; background-color: #fff; color: #333; border: 1.5px solid #ddd; border-radius: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 20px; height: 20px;">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12L12 16.5m0 0L16.5 12M12 16.5V3" />
-                            </svg>
-                            Download
-                        </button>
-                        
-                        <button id="btn-selesai-wa" class="swal2-styled" 
-                            style="flex: 1; margin: 0; padding: 12px; background-color: #003d2b; color: #fff; border-radius: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" style="width: 20px; height: 20px;">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                            </svg>
-                            Selesai
-                        </button>
-                    </div>
-                `,
-                showConfirmButton: false, // Kita pakai tombol custom di atas
-                showCancelButton: false,
-                width: '400px',
-                padding: '30px',
-                background: '#fff',
-                borderRadius: '20px',
-                didOpen: () => {
-                    const btnDownload = document.getElementById('btn-download-inv');
-                    const btnSelesai = document.getElementById('btn-selesai-wa');
-
-                    // Fungsi Download
-                    btnDownload.onclick = () => {
-                        const link = document.createElement('a');
-                        link.download = `Invoice-${bookingCode}.png`;
-                        link.href = imageData;
-                        link.click();
-                    };
-
-                    // Fungsi Selesai & WA
-                    btnSelesai.onclick = () => {
-                        let itemDetails = "";
-                        @foreach($cart as $item)
-                            itemDetails += `- {{ $item['name'] }} ({{ $item['size'] ?? 'All Size' }}) x {{ $item['qty'] }}\n`;
-                        @endforeach
-
-                        const pesan = encodeURIComponent(
-                            `*INVOICE SEWA SEACREST*\n` +
-                            `-----------------------------------------------\n` +
-                            `*Kode Booking:* ${bookingCode}\n` +
-                            `*Nama:* ${nama}\n` +
-                            `*Total Bayar:* Rp {{ number_format($totalPricePerDay * $days, 0, ',', '.') }}\n\n` +
-                            `_Invoice telah saya download. Mohon diproses._`
-                        );
-
-                        window.open(`https://wa.me/${formattedPhone}?text=${pesan}`, '_blank');
-                        document.getElementById('checkout-form').submit();
-                    };
-                }
-            });
+            document.getElementById('checkout-form').submit();
         }
     </script>
 </body>
+</section>
+
+        @include('footer')
+
+    </div> <script>
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('tanggal_mulai').setAttribute('min', today);
+        document.getElementById('tanggal_selesai').setAttribute('min', today);
+
+        document.getElementById('tanggal_mulai').addEventListener('change', function() {
+            const tanggalMulai = this.value;
+            document.getElementById('tanggal_selesai').setAttribute('min', tanggalMulai);
+        });
+    </script>
+</body>
+</html>
 </html>

@@ -1,0 +1,24 @@
+/* Teks label tab */
+.fi-tabs-item:not(:first-child) .fi-tabs-item-label {
+    color: white !important;
+    -webkit-text-fill-color: white !important;
+}
+
+/* Icon SVG */
+.fi-tabs-item:not(:first-child) svg {
+    color: white !important;
+    fill: white !important;
+    stroke: white !important;
+}
+
+/* Badge - background putih, angka coklat tua */
+.fi-tabs-item:not(:first-child) .fi-badge {
+    background-color: rgba(255,255,255,0.9) !important;
+}
+
+.fi-tabs-item:not(:first-child) .fi-badge .fi-badge-label,
+.fi-tabs-item:not(:first-child) .fi-badge span,
+.fi-tabs-item:not(:first-child) span.fi-badge-label {
+    color: #78350f !important;
+    -webkit-text-fill-color: #78350f !important;
+}
